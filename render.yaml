@@ -48,7 +48,7 @@ services:
       - key: GROQ_API_KEY
         sync: false
       - key: JWT_SECRET
-        sync: false
+        generateValue: true
 
   - type: web
     name: pdfs-chatbot

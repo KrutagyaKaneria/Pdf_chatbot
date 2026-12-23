@@ -19,7 +19,11 @@ def _split_csv(*values: str | None) -> list[str]:
     for value in values:
         if not value:
             continue
-        origins.extend(origin.strip() for origin in value.split(",") if origin.strip())
+        origins.extend(
+            normalized
+            for origin in value.split(",")
+            if (normalized := origin.strip().rstrip("/"))
+        )
     return list(dict.fromkeys(origins))
 
 
@@ -151,6 +155,8 @@ class Settings(BaseModel):
         if not self.database_url:
             missing.append("DATABASE_URL or PGVECTOR_CONNECTION_STRING")
         if (self.environment or "").lower() == "production":
+            if not self.jwt_secret and self.jwt_algorithm.upper() != "RS256":
+                missing.append("JWT_SECRET")
             has_cloudinary_url = bool(self.cloudinary_url)
             has_cloudinary_parts = bool(self.cloudinary_cloud_name and self.cloudinary_api_key and self.cloudinary_api_secret)
             if not (has_cloudinary_url or has_cloudinary_parts):
